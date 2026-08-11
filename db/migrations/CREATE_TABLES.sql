@@ -65,3 +65,53 @@ CREATE TABLE IF NOT EXISTS produce(
 	CONSTRAINT ch_price_greater_than_zero CHECK (price_per_kg >= 0),
 	CONSTRAINT ch_quantity_greater_than_zero CHECK (quantity_kg >= 0)
 );
+
+DROP TABLE IF EXISTS orders;
+CREATE TABLE IF NOT EXISTS orders(
+	order_id SERIAL PRIMARY KEY,
+	buyer_id INT NOT NULL References buyers(id),
+	listing_id INT NOT NULL REFERENCES produce(id),
+	quantity_ordered NUMERIC(10, 2) NOT NULL CHECK (quantity_ordered > 0),
+	total_price NUMERIC(10, 2) NOT NULL,
+	status_id VARCHAR(3) NOT NULL REFERENCES order_status(id),
+	order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	collection_date TIMESTAMP,
+	notes VARCHAR(500),
+);
+
+DROP TABLE IF EXISTS reviews;
+CREATE TABLE IF NOT EXISTS reviews(
+	review_id SERIAL PRIMARY KEY,
+	order_id INT NOT NULL UNIQUE REFERENCES orders(order_id),
+	buyer_id INT NOT NULL References buyers(id),
+	farmer_id INT NOT NULL REFERENCES farmers(id),
+	rating NUMERIC(2, 1) NOT NULL DEFAULT 0 CHECK(rating BETWEEN 1 AND 5),
+	date_posted TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	comment VARCHAR(1000),
+);
+
+DROP TABLE IF EXISTS price_history;
+CREATE TABLE IF NOT EXISTS price_history(
+	history_id SERIAL PRIMARY KEY,
+	listing_id INT NOT NULL REFERENCES produce(id),
+	old_price NUMERIC(10, 2) NOT NULL,
+	new_price NUMERIC(10, 2) NOT NULL,
+	changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	changed_by VARCHAR(150)
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
